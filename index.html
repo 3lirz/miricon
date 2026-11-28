@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>MiriCon | ميري كون</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#171321;color:#fff;font:14px Tahoma,Arial}header{padding:14px 18px;background:#100d19;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ffffff20}header strong{color:#f58bd9;font-size:22px}main{display:grid;grid-template-columns:minmax(0,1fr) 320px;height:calc(100dvh - 60px)}#view{position:relative;min-height:300px;background:#2b2338}canvas{width:100%;height:100%;display:block;touch-action:pan-y}.roomBtns{position:absolute;top:12px;left:10px;display:grid;gap:6px}.roomBtns button,button{border:1px solid #ffffff22;background:#292237;color:white;border-radius:11px;padding:10px;cursor:pointer}.roomBtns button.active,.task.active{border-color:#f58bd9;background:#633b63}.caption{position:absolute;top:12px;right:12px;background:#15111ddc;padding:10px;border-radius:10px}.panel{padding:14px;overflow:auto;background:#1d1828}.panel h3{margin:4px 0 12px}.tasks{display:grid;grid-template-columns:1fr 1fr;gap:7px}.task{text-align:right;min-height:65px}.task b{display:block;margin-top:5px}.info{margin:12px 0;padding:12px;background:#2a2237;border-radius:13px}.meter{height:7px;background:#ffffff20;border-radius:8px;overflow:hidden;margin:8px 0}.meter span{display:block;height:100%;background:linear-gradient(90deg,#9c67f3,#ef71d0);width:0}.controls{display:grid;grid-template-columns:1fr 1fr;gap:7px}.primary{background:linear-gradient(110deg,#e96bc8,#9069f4);border:0}.full{grid-column:1/-1}.hint{color:#c6b7d5;font-size:11px;margin-top:12px;line-height:1.7}
+@media(max-width:700px){main{grid-template-columns:1fr;grid-template-rows:43dvh 1fr;height:calc(100dvh - 60px)}.panel{padding:10px}.tasks{grid-template-columns:1fr 1fr}.roomBtns button{padding:8px;font-size:11px}.caption{font-size:11px}}
+</style>
+<header><strong>MiriCon <small style="font-size:11px;color:#c7b6d5">ميري كون</small></strong><span>💗 ميري متاحة　⚡ <b id="energy">86</b>%</span></header>
+<main><section id="view"><canvas id="c"></canvas><div class="caption" id="roomTitle">البيت · الصالة</div><div class="roomBtns"><button data-room="living" class="active">🛋 الصالة</button><button data-room="kitchen">🍳 المطبخ</button><button data-room="bedroom">🛏 غرفة النوم</button><button data-room="laundry">🧺 الغسيل</button></div></section>
+<aside class="panel"><h3>اختار مهمة لميري</h3><div class="tasks">
+<button class="task active" data-task="clean">🧹<b>تنظيف الصالة</b><small>كنس وترتيب</small></button>
+<button class="task" data-task="cook">🍲<b>طبخ الغداء</b><small>تحضير وجبة</small></button>
+<button class="task" data-task="laundry">🧺<b>غسل الملابس</b><small>تشغيل الغسالة</small></button>
+<button class="task" data-task="tidy">🪴<b>ترتيب الغرفة</b><small>ترتيب الأغراض</small></button>
+<button class="task" data-task="serve">🍽️<b>تقديم الطعام</b><small>تجهيز السفرة</small></button></div>
+<div class="info"><b id="taskName">تنظيف الصالة</b><p id="status">ميري تنتظر أمرك</p><div class="meter"><span id="progress"></span></div><small id="pct">0%</small></div>
+<div class="controls"><button class="primary" id="start">▶ ابدأ المهمة</button><button id="pause">Ⅱ إيقاف مؤقت</button><button class="full" id="cancel">إلغاء المهمة</button><button id="wave">👋 لوّحي</button><button id="come">تعالي هنا</button></div><p class="hint">المشهد مرسوم ومتحرك داخل الصفحة. اختار غرفة ومهمة، ثم ابدأ. اسحب داخل المشهد لتغيير زاوية العرض.</p></aside></main>
+<script>
+(()=>{const $=id=>document.getElementById(id),c=$('c'),x=c.getContext('2d');let room='living',task='clean',p=0,run=false,paused=false,t=0,last=performance.now(),energy=86,angle=0,drag=null;
+const rooms={living:'الصالة',kitchen:'المطبخ',bedroom:'غرفة النوم',laundry:'غرفة الغسيل'};
+const tasks={clean:['تنظيف الصالة','living','🧹',18],cook:['طبخ الغداء','kitchen','🍲',22],laundry:['غسل الملابس','laundry','🧺',20],tidy:['ترتيب الغرفة','bedroom','🪴',17],serve:['تقديم الطعام','kitchen','🍽️',15]};
+function fit(){let r=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);c.width=r.width*d;c.height=r.height*d;x.setTransform(d,0,0,d,0,0)}new ResizeObserver(fit).observe(c);fit();
+function poly(a,col){x.beginPath();a.forEach((q,i)=>i?x.lineTo(...q):x.moveTo(...q));x.closePath();x.fillStyle=col;x.fill()}
+function ell(a,b,r,s,col){x.beginPath();x.ellipse(a,b,r,s,0,0,7);x.fillStyle=col;x.fill()}
+function line(a,b,d,e,col,w){x.beginPath();x.moveTo(a,b);x.lineTo(d,e);x.strokeStyle=col;x.lineWidth=w;x.lineCap='round';x.stroke()}
+function draw(now){let w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;x.clearRect(0,0,w,h);let g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#3b2d4b');g.addColorStop(1,'#211a2b');x.fillStyle=g;x.fillRect(0,0,w,h);
+poly([[w*.08,h*.08],[w*.92,h*.08],[w*.92,h*.56],[w*.08,h*.56]],'#45364f');line(w*.08,h*.56,w*.92,h*.56,'#c5a5cf',4);
+x.fillStyle='#26314a';x.fillRect(w*.18,h*.15,w*.38,h*.27);for(let i=0;i<5;i++){x.fillStyle='#69708b';x.fillRect(w*(.2+i*.065),h*.31,w*.035,h*.09)}line(w*.37,h*.15,w*.37,h*.42,'#bca1cc',3);
+poly([[w*.06,h*.56],[w*.94,h*.56],[w*1.1,h],[w*-.1,h]],'#594962');for(let i=0;i<8;i++)line(w*.05,h*.58+i*i*h*.005,w*.95,h*.58+i*i*h*.005,'#ffffff12',1);
+ell(w*.5,h*.82,w*.3,h*.11,'#30263b');ell(w*.5,h*.82,w*.27,h*.09,'#796386');
+if(room==='living'){x.fillStyle='#b5a2c3';x.fillRect(w*.12,h*.51,w*.35,h*.17);x.fillRect(w*.12,h*.49,w*.35,h*.08);x.fillStyle='#d9c9e0';x.fillRect(w*.18,h*.52,w*.1,h*.07);x.fillRect(w*.31,h*.52,w*.1,h*.07);x.fillStyle='#b99a70';x.fillRect(w*.37,h*.7,w*.25,h*.06);ell(w*.5,h*.69,20,8,'#f2e4d8')}
+if(room==='kitchen'){x.fillStyle='#c7b6cc';x.fillRect(w*.55,h*.43,w*.33,h*.17);x.fillStyle='#6b526f';x.fillRect(w*.55,h*.6,w*.33,h*.1);x.fillStyle='#292332';x.fillRect(w*.63,h*.36,w*.15,h*.06);ell(w*.7,h*.39,14,7,'#16141d');x.font='24px serif';x.fillText('🍲',w*.34,h*.58)}
+if(room==='bedroom'){x.fillStyle='#c7b4d2';x.fillRect(w*.18,h*.47,w*.42,h*.2);x.fillStyle='#e9ddea';x.fillRect(w*.21,h*.5,w*.16,h*.08);x.fillRect(w*.4,h*.5,w*.16,h*.08)}
+if(room==='laundry'){x.fillStyle='#bdc7d6';x.fillRect(w*.59,h*.46,w*.23,h*.24);ell(w*.7,h*.59,24,24,'#606780');ell(w*.7,h*.59,16,16,'#a6b6c9');x.font='30px serif';x.fillText('🧺',w*.32,h*.64)}
+// maid character, visible animated body
+let mx=w*(room==='living'?.61:room==='kitchen'?.43:room==='bedroom'?.62:.48),fy=h*.84,bob=run?Math.sin(now/90)*3:Math.sin(now/500)*2,walk=run?Math.sin(now/100)*8:0;
+ell(mx,fy,43,9,'#100b1980');line(mx-12,fy-52,mx-15+walk,fy-8,'#f2e8f1',15);line(mx+12,fy-52,mx+15-walk,fy-8,'#f2e8f1',15);line(mx-15+walk,fy-8,mx-25+walk,fy-4,'#2c2036',18);line(mx+15-walk,fy-8,mx+25-walk,fy-4,'#2c2036',18);
+poly([[mx-22,fy-130],[mx+22,fy-130],[mx+36,fy-58],[mx-36,fy-58]],'#f3e8f2');poly([[mx-36,fy-60],[mx+36,fy-60],[mx+49,fy-23],[mx-49,fy-23]],'#34243c');line(mx-24,fy-126,mx-42,fy-94,'#e8b8a7',12);line(mx+24,fy-126,mx+43,fy-94+walk,'#e8b8a7',12);ell(mx,fy-164+bob,28,31,'#e9baa7');ell(mx,fy-178+bob,30,23,'#30202e');ell(mx-24,fy-160+bob,9,24,'#30202e');ell(mx+24,fy-160+bob,9,24,'#30202e');poly([[mx-25,fy-178+bob],[mx-12,fy-196+bob],[mx+12,fy-196+bob],[mx+25,fy-178+bob],[mx+8,fy-172+bob],[mx-7,fy-181+bob]],'#30202e');line(mx-20,fy-185+bob,mx+20,fy-185+bob,'#fff0f8',5);ell(mx-9,fy-163+bob,3,4,'#332032');ell(mx+9,fy-163+bob,3,4,'#332032');line(mx-4,fy-151+bob,mx+4,fy-151+bob,'#b4667d',2);
+if(run&&task==='clean'){line(mx+43,fy-88,mx+65,fy-10,'#bdc6d4',5);x.fillStyle='#db79d2';x.fillRect(mx+47,fy-10,38,7)}if(run&&(task==='cook'||task==='serve')){line(mx-38,fy-90,mx-25,fy-110,'#e8b8a7',8);line(mx+38,fy-90,mx+26,fy-110,'#e8b8a7',8);line(mx-30,fy-111,mx+30,fy-111,'#c5a778',5);ell(mx,fy-115,14,7,'#f5b7d8')}if(run&&task==='laundry'){ell(mx-42,fy-12,20,14,'#b77fb5');ell(mx-42,fy-14,13,8,'#e6cde6')}
+}
+function loop(n){let dt=Math.min(.05,(n-last)/1000);last=n;t+=dt;if(run){p+=dt*100/tasks[task][3];energy=Math.max(5,energy-dt*.2);$('energy').textContent=Math.round(energy);if(p>=100){p=100;run=false;$('status').textContent='اكتملت المهمة ✓ +80 عملة';$('start').textContent='↻ إعادة المهمة';}}$('progress').style.width=p+'%';$('pct').textContent=Math.round(p)+'%';draw(n);requestAnimationFrame(loop)}requestAnimationFrame(loop);
+function setRoom(r){room=r;document.querySelectorAll('[data-room]').forEach(b=>b.classList.toggle('active',b.dataset.room===r));$('roomTitle').textContent='البيت · '+rooms[r]}
+document.querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>setRoom(b.dataset.room));
+document.querySelectorAll('[data-task]').forEach(b=>b.onclick=()=>{task=b.dataset.task;let q=tasks[task];setRoom(q[1]);p=0;document.querySelectorAll('[data-task]').forEach(z=>z.classList.toggle('active',z===b));$('taskName').textContent=q[0];$('status').textContent='ميري جاهزة لتنفيذ المهمة';$('start').textContent='▶ ابدأ المهمة';});
+$('start').onclick=()=>{if(p>=100)p=0;run=true;paused=false;$('status').textContent='ميري تنفذ: '+tasks[task][0];$('start').textContent='● تعمل الآن'};
+$('pause').onclick=()=>{run=false;paused=true;$('status').textContent='توقفت مؤقتاً';$('start').textContent='▶ متابعة المهمة'};
+$('cancel').onclick=()=>{run=false;p=0;$('status').textContent='تم إلغاء المهمة';$('start').textContent='▶ ابدأ المهمة'};
+$('wave').onclick=()=>{$('status').textContent='ميري تلوّح لك 👋';run=false};$('come').onclick=()=>{$('status').textContent='ميري مشت باتجاهك';run=false};
+c.addEventListener('pointerdown',e=>{drag={x:e.clientX,a:angle};c.setPointerCapture(e.pointerId)});c.addEventListener('pointermove',e=>{if(drag){angle=drag.a+(e.clientX-drag.x)/100;c.style.filter='hue-rotate('+angle*10+'deg)'}});c.addEventListener('pointerup',()=>drag=null);c.addEventListener('pointercancel',()=>drag=null);
+})();
+</script></html>
