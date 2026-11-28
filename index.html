@@ -1,50 +1,104 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>MiriCon | ميري كون</title>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>MiriCon — بيت ميري الذكي</title>
+<meta name="theme-color" content="#171321">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#171321;color:#fff;font:14px Tahoma,Arial}header{padding:14px 18px;background:#100d19;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ffffff20}header strong{color:#f58bd9;font-size:22px}main{display:grid;grid-template-columns:minmax(0,1fr) 320px;height:calc(100dvh - 60px)}#view{position:relative;min-height:300px;background:#2b2338}canvas{width:100%;height:100%;display:block;touch-action:pan-y}.roomBtns{position:absolute;top:12px;left:10px;display:grid;gap:6px}.roomBtns button,button{border:1px solid #ffffff22;background:#292237;color:white;border-radius:11px;padding:10px;cursor:pointer}.roomBtns button.active,.task.active{border-color:#f58bd9;background:#633b63}.caption{position:absolute;top:12px;right:12px;background:#15111ddc;padding:10px;border-radius:10px}.panel{padding:14px;overflow:auto;background:#1d1828}.panel h3{margin:4px 0 12px}.tasks{display:grid;grid-template-columns:1fr 1fr;gap:7px}.task{text-align:right;min-height:65px}.task b{display:block;margin-top:5px}.info{margin:12px 0;padding:12px;background:#2a2237;border-radius:13px}.meter{height:7px;background:#ffffff20;border-radius:8px;overflow:hidden;margin:8px 0}.meter span{display:block;height:100%;background:linear-gradient(90deg,#9c67f3,#ef71d0);width:0}.controls{display:grid;grid-template-columns:1fr 1fr;gap:7px}.primary{background:linear-gradient(110deg,#e96bc8,#9069f4);border:0}.full{grid-column:1/-1}.hint{color:#c6b7d5;font-size:11px;margin-top:12px;line-height:1.7}
-@media(max-width:700px){main{grid-template-columns:1fr;grid-template-rows:43dvh 1fr;height:calc(100dvh - 60px)}.panel{padding:10px}.tasks{grid-template-columns:1fr 1fr}.roomBtns button{padding:8px;font-size:11px}.caption{font-size:11px}}
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#171321;color:#f8f2ff;font:14px system-ui,Tahoma,Arial;overflow:hidden}header{height:58px;padding:10px 16px;background:#100d19;border-bottom:1px solid #ffffff18;display:flex;align-items:center;justify-content:space-between}header b{font-size:20px;color:#ef8bd9}header small{color:#bcaacb;font-size:11px}.statuspill{background:#292237;border:1px solid #ffffff20;border-radius:30px;padding:8px 12px;color:#d8c8e6}main{display:grid;grid-template-columns:minmax(0,1fr) 330px;height:calc(100dvh - 58px)}#stage{position:relative;min-width:0;background:#292238;overflow:hidden}canvas{display:block;width:100%;height:100%;touch-action:none}.overlay{position:absolute;top:12px;right:12px;left:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}.overlay span{background:#171321d9;border:1px solid #ffffff20;border-radius:12px;padding:9px 12px;backdrop-filter:blur(10px)}.roomnav{position:absolute;left:12px;top:68px;display:grid;gap:7px}.roomnav button,button{border:1px solid #ffffff22;background:#292237;color:#fff;border-radius:12px;padding:10px 12px;font:inherit;cursor:pointer}.roomnav button{min-width:110px;text-align:right;background:#171321dc}.roomnav button.active{border-color:#ef8bd9;background:#5a375b}.bottomhint{position:absolute;bottom:12px;left:12px;background:#171321dc;border:1px solid #ffffff20;border-radius:12px;padding:9px;color:#d3c3e0;font-size:12px}.panel{padding:14px;background:#201a2b;overflow:auto;border-right:1px solid #ffffff12}.panel h3{margin:2px 0 12px;font-size:17px}.tasks{display:grid;grid-template-columns:1fr 1fr;gap:7px}.task{text-align:right;min-height:67px;line-height:1.4}.task b{display:block;font-size:13px;margin-top:4px}.task small{color:#bbaacb;font-size:11px}.task.active{border-color:#ef8bd9;background:#5a375b}.card{margin:12px 0;padding:12px;background:#2a2238;border:1px solid #ffffff12;border-radius:15px}.row{display:flex;justify-content:space-between;align-items:center;gap:8px}.meter{height:7px;background:#51445e;border-radius:9px;overflow:hidden;margin:9px 0}.meter span{display:block;height:100%;width:0;background:linear-gradient(90deg,#a36af4,#ed76d0);transition:width .15s}.controls{display:grid;grid-template-columns:1fr 1fr;gap:7px}.primary{background:linear-gradient(105deg,#e86bc8,#9568f5);border:0;font-weight:700}.wide{grid-column:1/-1}.muted{color:#c2b3d1;font-size:12px;line-height:1.7}.smallbtn{padding:8px}.hide{display:none}
+@media(max-width:760px){main{grid-template-columns:1fr;grid-template-rows:48dvh 1fr;height:calc(100dvh - 58px)}.panel{padding:10px;min-height:0}.roomnav{top:65px;left:8px}.roomnav button{min-width:95px;padding:8px;font-size:12px}.overlay{top:8px;left:8px;right:8px}.overlay span{padding:7px 9px;font-size:12px}.tasks{grid-template-columns:1fr 1fr}.task{min-height:57px;padding:8px}.bottomhint{font-size:10px;bottom:8px}}
 </style>
-<header><strong>MiriCon <small style="font-size:11px;color:#c7b6d5">ميري كون</small></strong><span>💗 ميري متاحة　⚡ <b id="energy">86</b>%</span></header>
-<main><section id="view"><canvas id="c"></canvas><div class="caption" id="roomTitle">البيت · الصالة</div><div class="roomBtns"><button data-room="living" class="active">🛋 الصالة</button><button data-room="kitchen">🍳 المطبخ</button><button data-room="bedroom">🛏 غرفة النوم</button><button data-room="laundry">🧺 الغسيل</button></div></section>
-<aside class="panel"><h3>اختار مهمة لميري</h3><div class="tasks">
-<button class="task active" data-task="clean">🧹<b>تنظيف الصالة</b><small>كنس وترتيب</small></button>
-<button class="task" data-task="cook">🍲<b>طبخ الغداء</b><small>تحضير وجبة</small></button>
-<button class="task" data-task="laundry">🧺<b>غسل الملابس</b><small>تشغيل الغسالة</small></button>
-<button class="task" data-task="tidy">🪴<b>ترتيب الغرفة</b><small>ترتيب الأغراض</small></button>
-<button class="task" data-task="serve">🍽️<b>تقديم الطعام</b><small>تجهيز السفرة</small></button></div>
-<div class="info"><b id="taskName">تنظيف الصالة</b><p id="status">ميري تنتظر أمرك</p><div class="meter"><span id="progress"></span></div><small id="pct">0%</small></div>
-<div class="controls"><button class="primary" id="start">▶ ابدأ المهمة</button><button id="pause">Ⅱ إيقاف مؤقت</button><button class="full" id="cancel">إلغاء المهمة</button><button id="wave">👋 لوّحي</button><button id="come">تعالي هنا</button></div><p class="hint">المشهد مرسوم ومتحرك داخل الصفحة. اختار غرفة ومهمة، ثم ابدأ. اسحب داخل المشهد لتغيير زاوية العرض.</p></aside></main>
-<script>
-(()=>{const $=id=>document.getElementById(id),c=$('c'),x=c.getContext('2d');let room='living',task='clean',p=0,run=false,paused=false,t=0,last=performance.now(),energy=86,angle=0,drag=null;
-const rooms={living:'الصالة',kitchen:'المطبخ',bedroom:'غرفة النوم',laundry:'غرفة الغسيل'};
-const tasks={clean:['تنظيف الصالة','living','🧹',18],cook:['طبخ الغداء','kitchen','🍲',22],laundry:['غسل الملابس','laundry','🧺',20],tidy:['ترتيب الغرفة','bedroom','🪴',17],serve:['تقديم الطعام','kitchen','🍽️',15]};
-function fit(){let r=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);c.width=r.width*d;c.height=r.height*d;x.setTransform(d,0,0,d,0,0)}new ResizeObserver(fit).observe(c);fit();
-function poly(a,col){x.beginPath();a.forEach((q,i)=>i?x.lineTo(...q):x.moveTo(...q));x.closePath();x.fillStyle=col;x.fill()}
-function ell(a,b,r,s,col){x.beginPath();x.ellipse(a,b,r,s,0,0,7);x.fillStyle=col;x.fill()}
-function line(a,b,d,e,col,w){x.beginPath();x.moveTo(a,b);x.lineTo(d,e);x.strokeStyle=col;x.lineWidth=w;x.lineCap='round';x.stroke()}
-function draw(now){let w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;x.clearRect(0,0,w,h);let g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#3b2d4b');g.addColorStop(1,'#211a2b');x.fillStyle=g;x.fillRect(0,0,w,h);
-poly([[w*.08,h*.08],[w*.92,h*.08],[w*.92,h*.56],[w*.08,h*.56]],'#45364f');line(w*.08,h*.56,w*.92,h*.56,'#c5a5cf',4);
-x.fillStyle='#26314a';x.fillRect(w*.18,h*.15,w*.38,h*.27);for(let i=0;i<5;i++){x.fillStyle='#69708b';x.fillRect(w*(.2+i*.065),h*.31,w*.035,h*.09)}line(w*.37,h*.15,w*.37,h*.42,'#bca1cc',3);
-poly([[w*.06,h*.56],[w*.94,h*.56],[w*1.1,h],[w*-.1,h]],'#594962');for(let i=0;i<8;i++)line(w*.05,h*.58+i*i*h*.005,w*.95,h*.58+i*i*h*.005,'#ffffff12',1);
-ell(w*.5,h*.82,w*.3,h*.11,'#30263b');ell(w*.5,h*.82,w*.27,h*.09,'#796386');
-if(room==='living'){x.fillStyle='#b5a2c3';x.fillRect(w*.12,h*.51,w*.35,h*.17);x.fillRect(w*.12,h*.49,w*.35,h*.08);x.fillStyle='#d9c9e0';x.fillRect(w*.18,h*.52,w*.1,h*.07);x.fillRect(w*.31,h*.52,w*.1,h*.07);x.fillStyle='#b99a70';x.fillRect(w*.37,h*.7,w*.25,h*.06);ell(w*.5,h*.69,20,8,'#f2e4d8')}
-if(room==='kitchen'){x.fillStyle='#c7b6cc';x.fillRect(w*.55,h*.43,w*.33,h*.17);x.fillStyle='#6b526f';x.fillRect(w*.55,h*.6,w*.33,h*.1);x.fillStyle='#292332';x.fillRect(w*.63,h*.36,w*.15,h*.06);ell(w*.7,h*.39,14,7,'#16141d');x.font='24px serif';x.fillText('🍲',w*.34,h*.58)}
-if(room==='bedroom'){x.fillStyle='#c7b4d2';x.fillRect(w*.18,h*.47,w*.42,h*.2);x.fillStyle='#e9ddea';x.fillRect(w*.21,h*.5,w*.16,h*.08);x.fillRect(w*.4,h*.5,w*.16,h*.08)}
-if(room==='laundry'){x.fillStyle='#bdc7d6';x.fillRect(w*.59,h*.46,w*.23,h*.24);ell(w*.7,h*.59,24,24,'#606780');ell(w*.7,h*.59,16,16,'#a6b6c9');x.font='30px serif';x.fillText('🧺',w*.32,h*.64)}
-// maid character, visible animated body
-let mx=w*(room==='living'?.61:room==='kitchen'?.43:room==='bedroom'?.62:.48),fy=h*.84,bob=run?Math.sin(now/90)*3:Math.sin(now/500)*2,walk=run?Math.sin(now/100)*8:0;
-ell(mx,fy,43,9,'#100b1980');line(mx-12,fy-52,mx-15+walk,fy-8,'#f2e8f1',15);line(mx+12,fy-52,mx+15-walk,fy-8,'#f2e8f1',15);line(mx-15+walk,fy-8,mx-25+walk,fy-4,'#2c2036',18);line(mx+15-walk,fy-8,mx+25-walk,fy-4,'#2c2036',18);
-poly([[mx-22,fy-130],[mx+22,fy-130],[mx+36,fy-58],[mx-36,fy-58]],'#f3e8f2');poly([[mx-36,fy-60],[mx+36,fy-60],[mx+49,fy-23],[mx-49,fy-23]],'#34243c');line(mx-24,fy-126,mx-42,fy-94,'#e8b8a7',12);line(mx+24,fy-126,mx+43,fy-94+walk,'#e8b8a7',12);ell(mx,fy-164+bob,28,31,'#e9baa7');ell(mx,fy-178+bob,30,23,'#30202e');ell(mx-24,fy-160+bob,9,24,'#30202e');ell(mx+24,fy-160+bob,9,24,'#30202e');poly([[mx-25,fy-178+bob],[mx-12,fy-196+bob],[mx+12,fy-196+bob],[mx+25,fy-178+bob],[mx+8,fy-172+bob],[mx-7,fy-181+bob]],'#30202e');line(mx-20,fy-185+bob,mx+20,fy-185+bob,'#fff0f8',5);ell(mx-9,fy-163+bob,3,4,'#332032');ell(mx+9,fy-163+bob,3,4,'#332032');line(mx-4,fy-151+bob,mx+4,fy-151+bob,'#b4667d',2);
-if(run&&task==='clean'){line(mx+43,fy-88,mx+65,fy-10,'#bdc6d4',5);x.fillStyle='#db79d2';x.fillRect(mx+47,fy-10,38,7)}if(run&&(task==='cook'||task==='serve')){line(mx-38,fy-90,mx-25,fy-110,'#e8b8a7',8);line(mx+38,fy-90,mx+26,fy-110,'#e8b8a7',8);line(mx-30,fy-111,mx+30,fy-111,'#c5a778',5);ell(mx,fy-115,14,7,'#f5b7d8')}if(run&&task==='laundry'){ell(mx-42,fy-12,20,14,'#b77fb5');ell(mx-42,fy-14,13,8,'#e6cde6')}
-}
-function loop(n){let dt=Math.min(.05,(n-last)/1000);last=n;t+=dt;if(run){p+=dt*100/tasks[task][3];energy=Math.max(5,energy-dt*.2);$('energy').textContent=Math.round(energy);if(p>=100){p=100;run=false;$('status').textContent='اكتملت المهمة ✓ +80 عملة';$('start').textContent='↻ إعادة المهمة';}}$('progress').style.width=p+'%';$('pct').textContent=Math.round(p)+'%';draw(n);requestAnimationFrame(loop)}requestAnimationFrame(loop);
-function setRoom(r){room=r;document.querySelectorAll('[data-room]').forEach(b=>b.classList.toggle('active',b.dataset.room===r));$('roomTitle').textContent='البيت · '+rooms[r]}
-document.querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>setRoom(b.dataset.room));
-document.querySelectorAll('[data-task]').forEach(b=>b.onclick=()=>{task=b.dataset.task;let q=tasks[task];setRoom(q[1]);p=0;document.querySelectorAll('[data-task]').forEach(z=>z.classList.toggle('active',z===b));$('taskName').textContent=q[0];$('status').textContent='ميري جاهزة لتنفيذ المهمة';$('start').textContent='▶ ابدأ المهمة';});
-$('start').onclick=()=>{if(p>=100)p=0;run=true;paused=false;$('status').textContent='ميري تنفذ: '+tasks[task][0];$('start').textContent='● تعمل الآن'};
-$('pause').onclick=()=>{run=false;paused=true;$('status').textContent='توقفت مؤقتاً';$('start').textContent='▶ متابعة المهمة'};
-$('cancel').onclick=()=>{run=false;p=0;$('status').textContent='تم إلغاء المهمة';$('start').textContent='▶ ابدأ المهمة'};
-$('wave').onclick=()=>{$('status').textContent='ميري تلوّح لك 👋';run=false};$('come').onclick=()=>{$('status').textContent='ميري مشت باتجاهك';run=false};
-c.addEventListener('pointerdown',e=>{drag={x:e.clientX,a:angle};c.setPointerCapture(e.pointerId)});c.addEventListener('pointermove',e=>{if(drag){angle=drag.a+(e.clientX-drag.x)/100;c.style.filter='hue-rotate('+angle*10+'deg)'}});c.addEventListener('pointerup',()=>drag=null);c.addEventListener('pointercancel',()=>drag=null);
-})();
-</script></html>
+</head>
+<body>
+<header><div><b>MiriCon</b> <small>بيت ميري الذكي · 3D</small></div><div class="statuspill">● ميري متاحة <span id="energy">100</span>%</div></header>
+<main>
+<section id="stage"><div class="overlay"><span id="roomLabel">البيت · الصالة</span><span id="avatarLabel">ميري واقفة</span></div>
+<div class="roomnav"><button data-room="living" class="active">🛋 الصالة</button><button data-room="kitchen">🍳 المطبخ</button><button data-room="bedroom">🛏 غرفة النوم</button><button data-room="bathroom">🛁 الحمام</button><button data-room="laundry">🧺 الغسيل</button></div>
+<div class="bottomhint">اسحب لتدوير المشهد · قرّب بإصبعين · اضغط الأرض لتحريك ميري</div></section>
+<aside class="panel"><h3>أوامر ميري</h3><div class="tasks">
+<button class="task active" data-task="clean"><b>🧹 تنظيف الصالة</b><small>كنس الأرضية</small></button>
+<button class="task" data-task="cook"><b>🍲 طبخ الغداء</b><small>المطبخ والموقد</small></button>
+<button class="task" data-task="laundry"><b>🧺 غسل الملابس</b><small>الغسالة</small></button>
+<button class="task" data-task="tidy"><b>🪴 ترتيب الغرفة</b><small>ترتيب الأغراض</small></button>
+<button class="task" data-task="bath"><b>🧽 تنظيف الحمام</b><small>تنظيف المغسلة</small></button>
+<button class="task" data-task="serve"><b>🍽 تقديم الطعام</b><small>تجهيز السفرة</small></button>
+</div>
+<div class="card"><div class="row"><b id="taskName">تنظيف الصالة</b><small id="percent">0%</small></div><p class="muted" id="taskStatus">اختار مهمة حتى تروح ميري للمكان المناسب.</p><div class="meter"><span id="progress"></span></div><div class="row muted"><span id="phase">جاهزة للأمر</span><span id="timer">—</span></div></div>
+<div class="controls"><button class="primary" id="start">▶ ابدأ المهمة</button><button id="pause">Ⅱ إيقاف مؤقت</button><button class="wide" id="cancel">إلغاء المهمة</button><button id="wave">👋 لوّحي</button><button id="come">تعالي إليّ</button></div>
+<div class="card muted">المشهد ثلاثي الأبعاد مبني داخل المتصفح. الشخصية تتحرك بين الغرف وتنفذ حركة مرتبطة بالمهمة. هذا إصدار 3D تفاعلي بأسلوب كرتوني واقعي، وليس محاكاة بشرية فوتوغرافية.</div>
+</aside>
+</main>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+const $=id=>document.getElementById(id),stage=$('stage');
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;stage.prepend(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color('#292238');scene.fog=new THREE.Fog('#292238',13,28);
+const camera=new THREE.PerspectiveCamera(48,1,.1,100);camera.position.set(7,7.5,9);
+const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.target.set(0,1,0);controls.maxPolarAngle=Math.PI*.48;controls.minDistance=4;controls.maxDistance=15;
+scene.add(new THREE.HemisphereLight(0xffe9ff,0x65506f,2));
+const sun=new THREE.DirectionalLight(0xffe6cf,3);sun.position.set(5,9,6);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-12;sun.shadow.camera.right=12;sun.shadow.camera.top=12;sun.shadow.camera.bottom=-12;scene.add(sun);
+const mat=(color,rough=.8,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
+const mats={wall:mat('#d8c9df'),wall2:mat('#b8a4c8'),floor:mat('#8e7899'),wood:mat('#79563f'),dark:mat('#3b2b45'),cream:mat('#f2e8ed'),pink:mat('#db8dc7'),green:mat('#527b58'),steel:mat('#aeb9c7',.35,.45)};
+const rooms={
+living:{name:'الصالة',center:[0,0,0],color:'#8e7899'},
+kitchen:{name:'المطبخ',center:[6,0,0],color:'#a7a0b9'},
+bedroom:{name:'غرفة النوم',center:[0,0,-6],color:'#9d87a6'},
+bathroom:{name:'الحمام',center:[6,0,-6],color:'#93aebc'},
+laundry:{name:'الغسيل',center:[0,0,6],color:'#9e91b0'}
+};
+let current='living',selected='clean',running=false,paused=false,progress=0,energy=100,taskElapsed=0,moveTarget=null,taskSpot=null,taskStage='idle',walkPhase=0,actionTime=0;
+const roomGroups={};const objects={};
+function box(parent,name,pos,size,material,cast=true){let m=new THREE.Mesh(new THREE.BoxGeometry(...size),material);m.position.set(...pos);m.name=name;m.castShadow=cast;m.receiveShadow=true;parent.add(m);return m}
+function sphere(parent,pos,scale,material){let m=new THREE.Mesh(new THREE.SphereGeometry(1,20,16),material);m.position.set(...pos);m.scale.set(...scale);m.castShadow=true;parent.add(m);return m}
+function cylinder(parent,pos,r1,r2,h,material){let m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,20),material);m.position.set(...pos);m.castShadow=true;parent.add(m);return m}
+function makeRoom(key){let g=new THREE.Group();g.position.set(...rooms[key].center);scene.add(g);roomGroups[key]=g;
+box(g,'floor',[0,-.12,0],[5.8,.24,5.8],mat(rooms[key].color));
+box(g,'back wall',[0,1.5,-2.9],[5.8,3,.14],mats.wall);box(g,'left wall',[-2.9,1.5,0],[.14,3,5.8],mats.wall2);
+box(g,'right wall',[2.9,1.5,0],[.14,3,5.8],mats.wall);box(g,'front wall',[0,1.5,2.9],[5.8,3,.14],mats.wall);
+ // open door gap accent at front
+box(g,'door trim',[2.1,1.15,2.78],[.95,2.3,.1],mats.wood);box(g,'door panel',[2.1,1.15,2.72],[.82,2.15,.06],mats.wood);
+if(key==='living'){box(g,'sofa base',[-1,0.45,-1.3],[2.5,.55,.85],mats.pink);box(g,'sofa back',[-1,1,-1.72],[2.5,1,.25],mats.pink);for(let i=0;i<3;i++)box(g,'cushion',[-1.8+i*.8,.8,-1.1],[.65,.18,.6],mats.cream);box(g,'coffee table',[0,.35,.2],[1.5,.12,.9],mats.wood);for(let x of [-.6,.6])box(g,'table leg',[x,.16,.2],[.08,.35,.08],mats.dark);box(g,'TV cabinet',[0,.45,-2.35],[1.8,.6,.3],mats.wood);box(g,'TV',[0,1.25,-2.42],[1.6,.9,.12],mat('#262b39',.25,.2));cylinder(g,[-2.2,.65,-2],.28,.35,.9,mats.wood);sphere(g,[-2.2,1.35,-2],[.55,.65,.55],mats.green);}
+if(key==='kitchen'){box(g,'counter',[0,.65,-2.1],[4.8,.75,.65],mats.cream);box(g,'countertop',[0,1.08,-2.1],[4.9,.12,.72],mats.steel);for(let x of [-1.7,-.6,.6,1.7])box(g,'cabinet',[x,.35,-2.07],[.9,.55,.08],mats.wall2);box(g,'stove',[1,1.18,-1.95],[1,.08,.6],mats.dark);for(let x of [.7,1.3])for(let z of [-2.1,-1.8])cylinder(g,[x,1.25,z],.12,.12,.05,mats.steel);cylinder(g,[-1,1.35,-2],.32,.32,.4,mats.steel);box(g,'island',[0,.6,.2],[2.2,.8,1.1],mats.wood);box(g,'island top',[0,1.04,.2],[2.3,.12,1.2],mats.cream);}
+if(key==='bedroom'){box(g,'bed base',[-.6,.45,-1.25],[2.7,.5,2],mats.wood);box(g,'mattress',[-.6,.78,-1.25],[2.65,.25,1.95],mats.cream);for(let x of [-1.4,.2])box(g,'pillow',[x,.98,-2],[.7,.18,.55],mats.pink);box(g,'blanket',[-.6,.95,-.65],[2.55,.12,1.05],mat('#9b7bb3'));box(g,'wardrobe',[2,1.2,-2.2],[1.2,2.4,.5],mats.wood);box(g,'nightstand',[-2,.45,-2.1],[.65,.8,.65],mats.wood);cylinder(g,[-2,1.1,-2.1],.22,.22,.25,mats.cream);}
+if(key==='bathroom'){box(g,'bath tub',[-1,.4,-2],[2.2,.7,1],mats.cream);box(g,'bath rim',[-1,.78,-2],[2.3,.12,1.1],mats.steel);box(g,'sink',[1.8,.9,-2],[.9,.2,.7],mats.cream);cylinder(g,[1.8,1.15,-2],.06,.06,.35,mats.steel);box(g,'mirror',[1.8,1.8,-2.8],[1.1,1,.08],mats.steel);box(g,'toilet base',[1.6,.35,.3],[.65,.7,.7],mats.cream);sphere(g,[1.6,.75,.25],[.38,.25,.42],mats.cream);}
+if(key==='laundry'){box(g,'washer',[1.6,.9,-2],[1.2,1.8,1],mats.cream);box(g,'washer control',[1.6,1.55,-1.47],[1,.2,.08],mats.steel);cylinder(g,[1.6,.85,-1.44],.38,.38,.08,mats.steel);cylinder(g,[1.6,.85,-1.38],.29,.29,.08,mat('#687c91',.3));box(g,'laundry basket',[-1,.4,-1.5],[1,.65,.8],mats.wood);for(let i=0;i<4;i++)sphere(g,[-1+(i%2)*.35,.8,-1.5+Math.floor(i/2)*.25],[.3,.18,.3],mats.pink);}
+ // wall art and window
+box(g,'window frame',[-1.5,2,-2.78],[1.2,1,.07],mats.wood);box(g,'window glass',[-1.5,2,-2.72],[1.05,.85,.05],mat('#91b8d4',.25));box(g,'window mullion',[-1.5,2,-2.68],[.05,.9,.05],mats.cream);
+return g}
+Object.keys(rooms).forEach(makeRoom);
+ // stylized 3D maid rig built from actual meshes
+const avatar=new THREE.Group();scene.add(avatar);const body=new THREE.Group();avatar.add(body);
+const skin=mat('#e7b29e'),hair=mat('#33202f'),uniform=mat('#f4eaf2'),apron=mat('#3b2b45'),shoe=mat('#292333'),eye=mat('#241723'),toolmat=mat('#b6c4d2',.35,.3);
+const torso=box(body,'uniform torso',[0,1.25,0],[.62,.75,.36],uniform);box(body,'apron',[0,1.22,.2],[.42,.62,.06],apron);sphere(body,[0,1.85,0],[.31,.34,.3],skin);sphere(body,[0,2.04,-.04],[.34,.25,.34],hair);sphere(body,[-.29,1.84,0],[.1,.27,.13],hair);sphere(body,[.29,1.84,0],[.1,.27,.13],hair);sphere(body,[0,2.12,.08],[.25,.08,.25],uniform);box(body,'headband',[0,2.08,.22],[.44,.07,.08],uniform);
+sphere(body,[-.105,1.87,.27],[.035,.045,.025],eye);sphere(body,[.105,1.87,.27],[.035,.045,.025],eye);
+const arms=[],legs=[];for(let side of [-1,1]){let arm=new THREE.Group();arm.position.set(side*.36,1.55,0);body.add(arm);let upper=cylinder(arm,[0,-.22,0],.09,.11,.45,uniform);upper.rotation.z=side*-.15;let hand=sphere(arm,[side*.02,-.48,.03],[.11,.12,.11],skin);arms.push(arm);let leg=new THREE.Group();leg.position.set(side*.17,.85,0);body.add(leg);cylinder(leg,[0,-.32,0],.1,.12,.62,uniform);box(leg,'shoe',[0,-.65,.08],[.22,.12,.38],shoe);legs.push(leg)}
+const broom=new THREE.Group();body.add(broom);cylinder(broom,[0,-.05,0],.025,.025,1.1,toolmat).rotation.z=-.25;box(broom,'broom head',[0,-.58,0],[.38,.13,.16],mat('#d88bc8'));
+const spoon=new THREE.Group();body.add(spoon);cylinder(spoon,[0,-.1,0],.025,.025,.6,toolmat);sphere(spoon,[0,.2,0],[.09,.14,.07],toolmat);
+function equip(which){broom.visible=which==='clean'||which==='bath';spoon.visible=which==='cook'||which==='serve';}
+function roomPos(key,local=[0,0,0]){let c=rooms[key].center;return new THREE.Vector3(c[0]+local[0],local[1],c[2]+local[2])}
+const taskDefs={clean:{name:'تنظيف الصالة',room:'living',spot:[1,0,1],duration:35},cook:{name:'طبخ الغداء',room:'kitchen',spot:[1.2,0,-1.1],duration:38},laundry:{name:'غسل الملابس',room:'laundry',spot:[1.2,0,-.7],duration:32},tidy:{name:'ترتيب الغرفة',room:'bedroom',spot:[1.4,0,1],duration:30},bath:{name:'تنظيف الحمام',room:'bathroom',spot:[1.2,0,-1.1],duration:30},serve:{name:'تقديم الطعام',room:'kitchen',spot:[0,0,.8],duration:25}};
+function setRoom(key,animate=true){current=key;document.querySelectorAll('[data-room]').forEach(b=>b.classList.toggle('active',b.dataset.room===key));$('roomLabel').textContent='البيت · '+rooms[key].name;let target=roomPos(key,[0,0,0]);controls.target.copy(target).add(new THREE.Vector3(0,1,0));let cam=target.clone().add(new THREE.Vector3(6,6,7));camera.position.copy(cam);controls.update();scene.fog.near=13;scene.fog.far=28}
+document.querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>{running=false;taskStage='idle';setRoom(b.dataset.room);let p=roomPos(current,[0,0,1.7]);moveTarget=p;taskSpot=null;$('avatarLabel').textContent='ميري تنتقل إلى '+rooms[current].name;$('taskStatus').textContent='ميري تمشي إلى '+rooms[current].name});
+function selectTask(key){selected=key;const d=taskDefs[key];document.querySelectorAll('[data-task]').forEach(b=>b.classList.toggle('active',b.dataset.task===key));$('taskName').textContent=d.name;progress=0;running=false;paused=false;taskElapsed=0;taskStage='selected';setRoom(d.room);taskSpot=roomPos(d.room,d.spot);moveTarget=taskSpot.clone();equip(key);$('taskStatus').textContent='ميري راح تروح إلى '+rooms[d.room].name+' وتبدأ '+d.name;$('phase').textContent='بانتظار البدء';$('timer').textContent='—'}
+document.querySelectorAll('[data-task]').forEach(b=>b.onclick=()=>selectTask(b.dataset.task));
+$('start').onclick=()=>{let d=taskDefs[selected];if(progress>=100)progress=0;running=true;paused=false;taskElapsed=0;taskStage='walk';taskSpot=roomPos(d.room,d.spot);moveTarget=taskSpot.clone();setRoom(d.room);equip(selected);$('taskStatus').textContent='ميري تمشي إلى مكان المهمة';$('phase').textContent='في الطريق';$('avatarLabel').textContent='ميري تتحرك'};
+$('pause').onclick=()=>{running=false;paused=true;$('taskStatus').textContent='تم إيقاف المهمة مؤقتاً';$('phase').textContent='متوقفة'};
+$('cancel').onclick=()=>{running=false;paused=false;progress=0;taskStage='idle';moveTarget=null;$('taskStatus').textContent='تم إلغاء المهمة';$('phase').textContent='جاهزة';equip('')};
+$('wave').onclick=()=>{running=false;taskStage='wave';actionTime=0;$('avatarLabel').textContent='ميري تلوّح لك';};
+$('come').onclick=()=>{running=false;taskStage='walk';moveTarget=controls.target.clone().add(new THREE.Vector3(1,0,1));$('taskStatus').textContent='ميري تمشي باتجاهك';};
+ // tap/click floor to move; ignore UI
+const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();renderer.domElement.addEventListener('pointerdown',e=>{if(e.target!==renderer.domElement)return;});renderer.domElement.addEventListener('dblclick',e=>{const r=renderer.domElement.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);raycaster.setFromCamera(pointer,camera);let floorMeshes=[];scene.traverse(o=>{if(o.isMesh&&o.name==='floor')floorMeshes.push(o)});let hits=raycaster.intersectObjects(floorMeshes);if(hits.length){let point=hits[0].point;moveTarget=new THREE.Vector3(point.x,0,point.z);running=false;$('avatarLabel').textContent='ميري تمشي إلى المكان المحدد';}});
+function resize(){let w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(stage);resize();
+const clock=new THREE.Clock();
+function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.05);controls.update();
+let moving=false;if(moveTarget){let diff=moveTarget.clone().sub(avatar.position);diff.y=0;if(diff.length()>.08){moving=true;diff.normalize();avatar.position.addScaledVector(diff,dt*1.45);avatar.rotation.y=Math.atan2(diff.x,diff.z)}else{avatar.position.copy(moveTarget);moveTarget=null;if(running&&taskStage==='walk'){taskStage='work';$('taskStatus').textContent='ميري بدأت تنفيذ '+taskDefs[selected].name;$('phase').textContent='تعمل الآن';$('avatarLabel').textContent='ميري تعمل: '+taskDefs[selected].name}}}
+if(moving){walkPhase+=dt*9;legs.forEach((l,i)=>l.rotation.x=Math.sin(walkPhase+i*Math.PI)*.55);arms.forEach((a,i)=>a.rotation.x=-Math.sin(walkPhase+i*Math.PI)*.35)}else{legs.forEach(l=>l.rotation.x=THREE.MathUtils.damp(l.rotation.x,0,8,dt));arms.forEach(a=>a.rotation.x=THREE.MathUtils.damp(a.rotation.x,0,8,dt))}
+if(running&&taskStage==='work'){taskElapsed+=dt;progress=Math.min(100,taskElapsed/taskDefs[selected].duration*100);actionTime+=dt;let swing=Math.sin(actionTime*5)*.5;if(selected==='clean'||selected==='bath'){broom.rotation.z=swing;arms[1].rotation.x=swing;body.rotation.y=Math.sin(actionTime*2)*.15}else if(selected==='cook'||selected==='serve'){spoon.rotation.z=swing;arms[1].rotation.x=swing;body.rotation.y=Math.sin(actionTime*1.5)*.12}else if(selected==='laundry'){arms[0].rotation.x=swing;arms[1].rotation.x=-swing}else{arms[0].rotation.x=swing;arms[1].rotation.x=-swing}if(progress>=100){running=false;taskStage='done';$('taskStatus').textContent='اكتملت المهمة بنجاح ✓';$('phase').textContent='اكتملت';$('avatarLabel').textContent='ميري خلصت المهمة';energy=Math.min(100,energy+3)}}
+if(taskStage==='wave'){actionTime+=dt;arms[1].rotation.z=Math.sin(actionTime*8)*.7;if(actionTime>2){taskStage='idle';arms[1].rotation.z=0}}
+$('progress').style.width=progress+'%';$('percent').textContent=Math.floor(progress)+'%';$('energy').textContent=Math.round(energy);if(!running&&taskStage!=='walk')body.rotation.y=THREE.MathUtils.damp(body.rotation.y,0,3,dt);
+renderer.render(scene,camera)}
+// initial location inside lounge
+avatar.position.copy(roomPos('living',[-1.7,0,1.2]));setRoom('living');equip('clean');animate();
+</script>
+</body></html>
